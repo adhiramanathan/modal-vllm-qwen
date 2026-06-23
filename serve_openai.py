@@ -19,10 +19,9 @@ VLLM_PORT = 8000
     image=image,
     gpu="H100",
     volumes={"/model-weights": volume},
-    # Scale to zero after 5 min of no requests
     scaledown_window=300,
-    # Give vLLM enough time to load a 32B model before health checks start
     timeout=900,
+    secrets=[modal.Secret.from_name("vllm-api-key")],
 )
 @modal.web_server(port=VLLM_PORT, startup_timeout=600)
 def serve():
@@ -39,6 +38,7 @@ def serve():
         "--trust-remote-code",
         "--served-model-name", "code-gen",
         "--disable-frontend-multiprocessing",
+        "--api-key", os.environ["VLLM_API_KEY"],
         "--host", "0.0.0.0",
         "--port", str(VLLM_PORT),
     ]

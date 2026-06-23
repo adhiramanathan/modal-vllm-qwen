@@ -10,9 +10,11 @@ url = os.environ.get("MODAL_ENDPOINT_URL")
 if not url:
     sys.exit("Set MODAL_ENDPOINT_URL to the deployed Modal app URL (modal app list)")
 
+api_key = os.environ.get("VLLM_API_KEY", "unused")
+
 client = OpenAI(
     base_url=f"{url.rstrip('/')}/v1",
-    api_key="unused",
+    api_key=api_key,
 )
 
 prompt = (
